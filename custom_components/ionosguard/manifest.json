@@ -1,0 +1,13 @@
+{
+  "domain": "ionosguard",
+  "name": "IONOSGuard",
+  "codeowners": ["@medfiras"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/medfiras/ionosguard",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/medfiras/ionosguard/issues",
+  "requirements": ["aiohttp>=3.9"],
+  "version": "0.1.0"
+}
