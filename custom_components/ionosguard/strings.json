@@ -27,5 +27,11 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "expiration_date": { "name": "Expiration date" },
+      "record_count": { "name": "Record count" }
+    }
   }
 }
