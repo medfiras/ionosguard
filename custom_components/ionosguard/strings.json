@@ -32,6 +32,9 @@
     "sensor": {
       "expiration_date": { "name": "Expiration date" },
       "record_count": { "name": "Record count" }
+    },
+    "binary_sensor": {
+      "expiring_soon": { "name": "Expiring soon" }
     }
   }
 }
