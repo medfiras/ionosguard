@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your IONOS account",
+        "data": {
+          "api_prefix": "API Public Prefix",
+          "api_secret": "API Secret"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Incorrect API prefix or secret",
+      "cannot_connect": "Could not connect to the IONOS API",
+      "no_resources_found": "No domains or DNS zones found on this account"
+    },
+    "abort": {
+      "already_configured": "This IONOS account is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "update_interval_minutes": "Refresh frequency (minutes)",
+          "expiry_warning_days": "Expiry warning threshold (days)"
+        }
+      }
+    }
+  }
+}
