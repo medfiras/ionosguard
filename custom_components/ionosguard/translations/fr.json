@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connectez votre compte IONOS",
+        "data": {
+          "api_prefix": "Préfixe public de l'API",
+          "api_secret": "Secret de l'API"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Préfixe ou secret API incorrect",
+      "cannot_connect": "Impossible de se connecter à l'API IONOS",
+      "no_resources_found": "Aucun domaine ni zone DNS trouvé sur ce compte"
+    },
+    "abort": {
+      "already_configured": "Ce compte IONOS est déjà configuré"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "update_interval_minutes": "Fréquence de rafraîchissement (minutes)",
+          "expiry_warning_days": "Seuil d'alerte d'expiration (jours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "expiration_date": { "name": "Date d'expiration" },
+      "record_count": { "name": "Nombre d'enregistrements" }
+    },
+    "binary_sensor": {
+      "expiring_soon": { "name": "Expire bientôt" }
+    },
+    "button": {
+      "force_refresh": { "name": "Forcer le rafraîchissement" }
+    }
+  },
+  "services": {
+    "dns_add_record": {
+      "name": "Ajouter un enregistrement DNS",
+      "description": "Crée un nouvel enregistrement DNS dans une zone.",
+      "fields": {
+        "entry_id": { "name": "Entrée", "description": "L'entrée IONOSGuard à utiliser." },
+        "zone_id": { "name": "Zone", "description": "L'identifiant de la zone DNS." },
+        "name": { "name": "Nom", "description": "Le nom de l'enregistrement (ex: www.example.com)." },
+        "type": { "name": "Type", "description": "Le type d'enregistrement." },
+        "content": { "name": "Contenu", "description": "La valeur de l'enregistrement." },
+        "ttl": { "name": "TTL", "description": "Durée de vie, en secondes." },
+        "prio": { "name": "Priorité", "description": "Priorité (enregistrements MX/SRV uniquement)." }
+      }
+    },
+    "dns_update_record": {
+      "name": "Modifier un enregistrement DNS",
+      "description": "Remplace le contenu d'un enregistrement DNS existant.",
+      "fields": {
+        "entry_id": { "name": "Entrée", "description": "L'entrée IONOSGuard à utiliser." },
+        "zone_id": { "name": "Zone", "description": "L'identifiant de la zone DNS." },
+        "record_id": { "name": "Enregistrement", "description": "L'identifiant de l'enregistrement à modifier." },
+        "content": { "name": "Contenu", "description": "La nouvelle valeur de l'enregistrement." },
+        "ttl": { "name": "TTL", "description": "Durée de vie, en secondes." },
+        "prio": { "name": "Priorité", "description": "Priorité (enregistrements MX/SRV uniquement)." }
+      }
+    },
+    "dns_delete_record": {
+      "name": "Supprimer un enregistrement DNS",
+      "description": "Supprime un enregistrement DNS d'une zone.",
+      "fields": {
+        "entry_id": { "name": "Entrée", "description": "L'entrée IONOSGuard à utiliser." },
+        "zone_id": { "name": "Zone", "description": "L'identifiant de la zone DNS." },
+        "record_id": { "name": "Enregistrement", "description": "L'identifiant de l'enregistrement à supprimer." }
+      }
+    },
+    "force_refresh": {
+      "name": "Forcer le rafraîchissement",
+      "description": "Force IONOSGuard à récupérer immédiatement les dernières données.",
+      "fields": {
+        "entry_id": { "name": "Entrée", "description": "L'entrée IONOSGuard à rafraîchir." }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_entry_id": {
+      "message": "Aucune entrée IONOSGuard avec l'id {entry_id}"
+    }
+  }
+}
