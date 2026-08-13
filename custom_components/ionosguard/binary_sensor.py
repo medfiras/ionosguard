@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DEFAULT_EXPIRY_WARNING_DAYS, DOMAIN, OPT_EXPIRY_WARNING_DAYS
 from .coordinator import IonosGuardCoordinator
+from .models import DomainInfo
 
 
 async def async_setup_entry(
@@ -38,11 +39,24 @@ class DomainExpiringSoonBinarySensor(CoordinatorEntity[IonosGuardCoordinator], B
         self._domain_id = domain_id
         self._entry = entry
         self._attr_unique_id = f"{domain_id}_expiring_soon"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, domain_id)})
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, domain_id)},
+            name=self._domain.name,
+            manufacturer="IONOS",
+            model="Domain",
+        )
+
+    @property
+    def _domain(self) -> DomainInfo:
+        return self.coordinator.data.domains[self._domain_id]
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._domain_id in self.coordinator.data.domains
 
     @property
     def is_on(self) -> bool:
-        domain = self.coordinator.data.domains[self._domain_id]
+        domain = self._domain
         warning_days = self._entry.options.get(OPT_EXPIRY_WARNING_DAYS, DEFAULT_EXPIRY_WARNING_DAYS)
         days_left = (domain.expiration_date - datetime.now(timezone.utc)).days
         return days_left <= warning_days

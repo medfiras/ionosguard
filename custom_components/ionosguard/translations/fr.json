@@ -7,6 +7,13 @@
           "api_prefix": "Préfixe public de l'API",
           "api_secret": "Secret de l'API"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reconnectez votre compte IONOS",
+        "data": {
+          "api_prefix": "Préfixe public de l'API",
+          "api_secret": "Secret de l'API"
+        }
       }
     },
     "error": {
@@ -86,6 +93,12 @@
   "exceptions": {
     "unknown_entry_id": {
       "message": "Aucune entrée IONOSGuard avec l'id {entry_id}"
+    },
+    "unknown_zone_id": {
+      "message": "Aucune zone DNS avec l'id {zone_id}"
+    },
+    "unknown_record_id": {
+      "message": "Aucun enregistrement DNS avec l'id {record_id}"
     }
   }
 }

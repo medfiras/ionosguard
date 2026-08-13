@@ -72,3 +72,15 @@ def test_respects_configured_warning_window(hass) -> None:
     entity._domain_id = "d1"
     entity._entry = entry
     assert entity.is_on is True
+
+
+def test_unavailable_when_domain_missing(hass) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    coordinator = MagicMock()
+    coordinator.data = IonosGuardData(domains={}, zones={})
+    entity = DomainExpiringSoonBinarySensor.__new__(DomainExpiringSoonBinarySensor)
+    entity.coordinator = coordinator
+    entity._domain_id = "missing-domain"
+    entity._entry = entry
+    assert entity.available is False

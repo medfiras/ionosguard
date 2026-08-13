@@ -15,6 +15,7 @@ from .const import (
     SERVICE_DNS_UPDATE_RECORD,
     SERVICE_FORCE_REFRESH,
 )
+from .models import DnsRecord
 
 ATTR_ENTRY_ID = "entry_id"
 ATTR_ZONE_ID = "zone_id"
@@ -25,12 +26,14 @@ ATTR_CONTENT = "content"
 ATTR_TTL = "ttl"
 ATTR_PRIO = "prio"
 
+_RECORD_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV"]
+
 _ADD_RECORD_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ENTRY_ID): cv.string,
         vol.Required(ATTR_ZONE_ID): cv.string,
         vol.Required(ATTR_NAME): cv.string,
-        vol.Required(ATTR_TYPE): cv.string,
+        vol.Required(ATTR_TYPE): vol.In(_RECORD_TYPES),
         vol.Required(ATTR_CONTENT): cv.string,
         vol.Optional(ATTR_TTL, default=3600): cv.positive_int,
         vol.Optional(ATTR_PRIO): cv.positive_int,
@@ -41,8 +44,8 @@ _UPDATE_RECORD_SCHEMA = vol.Schema(
         vol.Required(ATTR_ENTRY_ID): cv.string,
         vol.Required(ATTR_ZONE_ID): cv.string,
         vol.Required(ATTR_RECORD_ID): cv.string,
-        vol.Required(ATTR_CONTENT): cv.string,
-        vol.Optional(ATTR_TTL, default=3600): cv.positive_int,
+        vol.Optional(ATTR_CONTENT): cv.string,
+        vol.Optional(ATTR_TTL): cv.positive_int,
         vol.Optional(ATTR_PRIO): cv.positive_int,
     }
 )
@@ -76,11 +79,34 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
         return coordinator
 
+    def _get_zone(coordinator, zone_id: str):
+        zone = coordinator.data.zones.get(zone_id)
+        if zone is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_zone_id",
+                translation_placeholders={"zone_id": zone_id},
+            )
+        return zone
+
+    def _get_record(coordinator, zone_id: str, record_id: str) -> DnsRecord:
+        zone = _get_zone(coordinator, zone_id)
+        for record in zone.records:
+            if record.record_id == record_id:
+                return record
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="unknown_record_id",
+            translation_placeholders={"record_id": record_id},
+        )
+
     async def _handle_add_record(call: ServiceCall) -> None:
         coordinator = _get_coordinator(call)
+        zone_id = call.data[ATTR_ZONE_ID]
+        _get_zone(coordinator, zone_id)
         try:
             await coordinator.client.async_add_dns_record(
-                call.data[ATTR_ZONE_ID],
+                zone_id,
                 call.data[ATTR_NAME],
                 call.data[ATTR_TYPE],
                 call.data[ATTR_CONTENT],
@@ -93,24 +119,25 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def _handle_update_record(call: ServiceCall) -> None:
         coordinator = _get_coordinator(call)
+        zone_id = call.data[ATTR_ZONE_ID]
+        record_id = call.data[ATTR_RECORD_ID]
+        current = _get_record(coordinator, zone_id, record_id)
+        content = call.data.get(ATTR_CONTENT, current.content)
+        ttl = call.data.get(ATTR_TTL, current.ttl)
+        prio = call.data.get(ATTR_PRIO, current.prio)
         try:
-            await coordinator.client.async_update_dns_record(
-                call.data[ATTR_ZONE_ID],
-                call.data[ATTR_RECORD_ID],
-                call.data[ATTR_CONTENT],
-                call.data[ATTR_TTL],
-                call.data.get(ATTR_PRIO),
-            )
+            await coordinator.client.async_update_dns_record(zone_id, record_id, content, ttl, prio)
         except IonosApiError as err:
             raise ServiceValidationError(str(err)) from err
         await coordinator.async_request_refresh()
 
     async def _handle_delete_record(call: ServiceCall) -> None:
         coordinator = _get_coordinator(call)
+        zone_id = call.data[ATTR_ZONE_ID]
+        record_id = call.data[ATTR_RECORD_ID]
+        _get_record(coordinator, zone_id, record_id)
         try:
-            await coordinator.client.async_delete_dns_record(
-                call.data[ATTR_ZONE_ID], call.data[ATTR_RECORD_ID]
-            )
+            await coordinator.client.async_delete_dns_record(zone_id, record_id)
         except IonosApiError as err:
             raise ServiceValidationError(str(err)) from err
         await coordinator.async_request_refresh()

@@ -51,6 +51,10 @@ class DomainExpirationSensor(CoordinatorEntity[IonosGuardCoordinator], SensorEnt
         return self.coordinator.data.domains[self._domain_id]
 
     @property
+    def available(self) -> bool:
+        return super().available and self._domain_id in self.coordinator.data.domains
+
+    @property
     def native_value(self):
         return self._domain.expiration_date
 
@@ -58,6 +62,7 @@ class DomainExpirationSensor(CoordinatorEntity[IonosGuardCoordinator], SensorEnt
     def extra_state_attributes(self) -> dict[str, object]:
         domain = self._domain
         return {
+            "domain_id": self._domain_id,
             "tld": domain.tld,
             "auto_renew": domain.auto_renew,
             "transfer_lock": domain.transfer_lock,
@@ -90,9 +95,28 @@ class DnsZoneRecordCountSensor(CoordinatorEntity[IonosGuardCoordinator], SensorE
         return self.coordinator.data.zones[self._zone_id]
 
     @property
+    def available(self) -> bool:
+        return super().available and self._zone_id in self.coordinator.data.zones
+
+    @property
     def native_value(self) -> int:
         return len(self._zone.records)
 
     @property
     def extra_state_attributes(self) -> dict[str, object]:
-        return {"zone_type": self._zone.zone_type}
+        zone = self._zone
+        return {
+            "zone_id": self._zone_id,
+            "zone_type": zone.zone_type,
+            "records": [
+                {
+                    "id": record.record_id,
+                    "name": record.name,
+                    "type": record.type,
+                    "content": record.content,
+                    "ttl": record.ttl,
+                    "prio": record.prio,
+                }
+                for record in zone.records
+            ],
+        }

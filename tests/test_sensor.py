@@ -49,6 +49,7 @@ def test_domain_expiration_sensor_exposes_attributes() -> None:
     assert attrs["auto_renew"] is True
     assert attrs["tld"] == "com"
     assert attrs["statuses"] == {"clientTransferProhibited": {"value": True}}
+    assert attrs["domain_id"] == "d1"
 
 
 def test_dns_zone_record_count_sensor_counts_records() -> None:
@@ -58,6 +59,30 @@ def test_dns_zone_record_count_sensor_counts_records() -> None:
     assert entity.native_value == 2
 
 
+def test_dns_zone_record_count_sensor_exposes_zone_id_and_records() -> None:
+    entity = DnsZoneRecordCountSensor.__new__(DnsZoneRecordCountSensor)
+    entity.coordinator = _coordinator()
+    entity._zone_id = "z1"
+    attrs = entity.extra_state_attributes
+    assert attrs["zone_id"] == "z1"
+    assert isinstance(attrs["records"], list)
+    assert any(record["id"] == "r1" for record in attrs["records"])
+
+
 def test_domain_sensor_has_entity_name() -> None:
     entity = DomainExpirationSensor.__new__(DomainExpirationSensor)
     assert entity.has_entity_name is True
+
+
+def test_domain_expiration_sensor_unavailable_when_domain_missing() -> None:
+    entity = DomainExpirationSensor.__new__(DomainExpirationSensor)
+    entity.coordinator = _coordinator()
+    entity._domain_id = "missing-domain"
+    assert entity.available is False
+
+
+def test_dns_zone_record_count_sensor_unavailable_when_zone_missing() -> None:
+    entity = DnsZoneRecordCountSensor.__new__(DnsZoneRecordCountSensor)
+    entity.coordinator = _coordinator()
+    entity._zone_id = "missing-zone"
+    assert entity.available is False

@@ -80,3 +80,20 @@ async def test_update_data_raises_config_entry_auth_failed_on_bad_key(hass) -> N
         assert False, "expected ConfigEntryAuthFailed"
     except ConfigEntryAuthFailed:
         pass
+
+
+async def test_update_data_raises_update_failed_when_both_lists_fail(hass) -> None:
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+
+    entry = _entry()
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_list_domains = AsyncMock(side_effect=IonosApiError("boom"))
+    client.async_list_dns_zones = AsyncMock(side_effect=IonosApiError("boom"))
+
+    coordinator = IonosGuardCoordinator(hass, entry, client)
+    try:
+        await coordinator._async_update_data()
+        assert False, "expected UpdateFailed"
+    except UpdateFailed:
+        pass

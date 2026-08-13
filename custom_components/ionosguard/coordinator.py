@@ -6,10 +6,11 @@ import logging
 from dataclasses import dataclass
 from datetime import timedelta
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import DeveloperPortalClient, IonosApiError, IonosAuthError
 from .const import DEFAULT_UPDATE_INTERVAL_MINUTES, OPT_UPDATE_INTERVAL_MINUTES
@@ -44,32 +45,31 @@ class IonosGuardCoordinator(DataUpdateCoordinator[IonosGuardData]):
         domains: dict[str, DomainInfo] = {}
         zones: dict[str, DnsZone] = {}
 
-        try:
-            domain_ids = await self.client.async_list_domains()
-        except IonosAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
-        except IonosApiError as err:
-            _LOGGER.debug("Could not list domains this cycle: %s", err)
-            domain_ids = []
-
+        domain_ids, domains_failed = await self._safe_list(self.client.async_list_domains)
         for domain_id in domain_ids:
             try:
                 domains[domain_id] = await self.client.async_get_domain(domain_id)
             except IonosApiError as err:
                 _LOGGER.debug("Could not refresh domain %s this cycle: %s", domain_id, err)
 
-        try:
-            zone_ids = await self.client.async_list_dns_zones()
-        except IonosAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
-        except IonosApiError as err:
-            _LOGGER.debug("Could not list DNS zones this cycle: %s", err)
-            zone_ids = []
-
+        zone_ids, zones_failed = await self._safe_list(self.client.async_list_dns_zones)
         for zone_id in zone_ids:
             try:
                 zones[zone_id] = await self.client.async_get_dns_zone(zone_id)
             except IonosApiError as err:
                 _LOGGER.debug("Could not refresh zone %s this cycle: %s", zone_id, err)
 
+        if domains_failed and zones_failed:
+            raise UpdateFailed("Could not reach the IONOS API for domains or DNS zones this cycle")
+
         return IonosGuardData(domains=domains, zones=zones)
+
+    async def _safe_list(self, list_call) -> tuple[list[str], bool]:
+        """Call a list_* client method; return (ids, failed) instead of raising on a transient error."""
+        try:
+            return await list_call(), False
+        except IonosAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except (IonosApiError, aiohttp.ClientError, TimeoutError) as err:
+            _LOGGER.debug("Could not list resources this cycle: %s", err)
+            return [], True
