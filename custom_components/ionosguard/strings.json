@@ -39,5 +39,53 @@
     "button": {
       "force_refresh": { "name": "Force refresh" }
     }
+  },
+  "services": {
+    "dns_add_record": {
+      "name": "Add DNS record",
+      "description": "Creates a new DNS record in a zone.",
+      "fields": {
+        "entry_id": { "name": "Entry", "description": "The IONOSGuard entry to use." },
+        "zone_id": { "name": "Zone", "description": "The DNS zone id." },
+        "name": { "name": "Name", "description": "The record name (e.g. www.example.com)." },
+        "type": { "name": "Type", "description": "The record type." },
+        "content": { "name": "Content", "description": "The record value." },
+        "ttl": { "name": "TTL", "description": "Time to live, in seconds." },
+        "prio": { "name": "Priority", "description": "Priority (MX/SRV records only)." }
+      }
+    },
+    "dns_update_record": {
+      "name": "Update DNS record",
+      "description": "Replaces an existing DNS record's content.",
+      "fields": {
+        "entry_id": { "name": "Entry", "description": "The IONOSGuard entry to use." },
+        "zone_id": { "name": "Zone", "description": "The DNS zone id." },
+        "record_id": { "name": "Record", "description": "The record id to update." },
+        "content": { "name": "Content", "description": "The new record value." },
+        "ttl": { "name": "TTL", "description": "Time to live, in seconds." },
+        "prio": { "name": "Priority", "description": "Priority (MX/SRV records only)." }
+      }
+    },
+    "dns_delete_record": {
+      "name": "Delete DNS record",
+      "description": "Deletes a DNS record from a zone.",
+      "fields": {
+        "entry_id": { "name": "Entry", "description": "The IONOSGuard entry to use." },
+        "zone_id": { "name": "Zone", "description": "The DNS zone id." },
+        "record_id": { "name": "Record", "description": "The record id to delete." }
+      }
+    },
+    "force_refresh": {
+      "name": "Force refresh",
+      "description": "Forces IONOSGuard to fetch the latest data immediately.",
+      "fields": {
+        "entry_id": { "name": "Entry", "description": "The IONOSGuard entry to refresh." }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_entry_id": {
+      "message": "No IONOSGuard entry with id {entry_id}"
+    }
   }
 }

@@ -1,0 +1,99 @@
+dns_add_record:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    zone_id:
+      required: true
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    type:
+      required: true
+      selector:
+        select:
+          options:
+            - "A"
+            - "AAAA"
+            - "CNAME"
+            - "MX"
+            - "TXT"
+            - "NS"
+            - "SRV"
+    content:
+      required: true
+      selector:
+        text:
+    ttl:
+      required: false
+      selector:
+        number:
+          min: 60
+          max: 604800
+          mode: box
+    prio:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+
+dns_update_record:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    zone_id:
+      required: true
+      selector:
+        text:
+    record_id:
+      required: true
+      selector:
+        text:
+    content:
+      required: true
+      selector:
+        text:
+    ttl:
+      required: false
+      selector:
+        number:
+          min: 60
+          max: 604800
+          mode: box
+    prio:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+
+dns_delete_record:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    zone_id:
+      required: true
+      selector:
+        text:
+    record_id:
+      required: true
+      selector:
+        text:
+
+force_refresh:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
