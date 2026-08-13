@@ -35,6 +35,9 @@
     },
     "binary_sensor": {
       "expiring_soon": { "name": "Expiring soon" }
+    },
+    "button": {
+      "force_refresh": { "name": "Force refresh" }
     }
   }
 }
