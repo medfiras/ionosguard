@@ -15,7 +15,7 @@ from custom_components.ionosguard.services import async_setup_services, async_un
 
 def _zone_with_record() -> DnsZone:
     record = DnsRecord(
-        record_id="r1", name="www.example.com", type="CNAME", content="example.com", ttl=3600, disabled=False
+        record_id="r1", name="www.example.com", type="CNAME", content="example.com", ttl=120, prio=10, disabled=False
     )
     return DnsZone(zone_id="z1", name="example.com", zone_type="NATIVE", records=[record])
 
@@ -103,7 +103,7 @@ async def test_dns_update_record_fills_in_missing_fields_from_current_record(has
     )
 
     coordinator.client.async_update_dns_record.assert_awaited_once_with(
-        "z1", "r1", "new.example.com", 3600, None
+        "z1", "r1", "new.example.com", 120, 10
     )
     coordinator.async_request_refresh.assert_awaited_once()
     async_unload_services(hass)
