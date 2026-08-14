@@ -23,6 +23,8 @@ def _domain(expiration_date: datetime) -> DomainInfo:
         dnssec_enabled=False,
         domain_type="DOMAIN",
         statuses={},
+        domain_guard_enabled=False,
+        nameservers=[],
     )
 
 

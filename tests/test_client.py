@@ -33,6 +33,11 @@ _DOMAIN_DETAIL_RESPONSE = {
     "domainGuardEnabled": False,
 }
 
+_DOMAIN_NAMESERVERS_RESPONSE = {
+    "type": "DEFAULT",
+    "nameservers": [{"name": "ns1044.ui-dns.de"}, {"name": "ns1031.ui-dns.org"}],
+}
+
 _DOMAIN_STATUSES_RESPONSE = {
     "domainStatuses": {
         "clientTransferProhibited": {
@@ -96,6 +101,10 @@ async def test_get_domain_parses_detail_and_statuses() -> None:
             "https://api.hosting.ionos.com/domains/v1/domainitems/d1/statuses",
             payload=_DOMAIN_STATUSES_RESPONSE,
         )
+        m.get(
+            "https://api.hosting.ionos.com/domains/v1/domainitems/d1/nameservers",
+            payload=_DOMAIN_NAMESERVERS_RESPONSE,
+        )
         domain = await client.async_get_domain("d1")
     assert domain.domain_id == "d1"
     assert domain.name == "example.com"
@@ -104,6 +113,8 @@ async def test_get_domain_parses_detail_and_statuses() -> None:
     assert domain.transfer_lock is True
     assert domain.cancel_on_expire is False
     assert domain.statuses == _DOMAIN_STATUSES_RESPONSE["domainStatuses"]
+    assert domain.domain_guard_enabled is False
+    assert domain.nameservers == ["ns1044.ui-dns.de", "ns1031.ui-dns.org"]
     await client._session.close()
 
 

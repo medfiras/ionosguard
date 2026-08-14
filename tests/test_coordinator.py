@@ -29,6 +29,8 @@ def _domain(domain_id: str) -> DomainInfo:
         dnssec_enabled=False,
         domain_type="DOMAIN",
         statuses={},
+        domain_guard_enabled=False,
+        nameservers=[],
     )
 
 

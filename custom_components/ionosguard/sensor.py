@@ -70,6 +70,8 @@ class DomainExpirationSensor(CoordinatorEntity[IonosGuardCoordinator], SensorEnt
             "dnssec_enabled": domain.dnssec_enabled,
             "domain_type": domain.domain_type,
             "statuses": domain.statuses,
+            "domain_guard_enabled": domain.domain_guard_enabled,
+            "nameservers": domain.nameservers,
         }
 
 

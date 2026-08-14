@@ -25,6 +25,7 @@ def _data() -> IonosGuardData:
         expiration_date=datetime(2026, 11, 8, tzinfo=timezone.utc),
         auto_renew=True, transfer_lock=True, cancel_on_expire=False,
         dnssec_enabled=False, domain_type="DOMAIN", statuses={},
+        domain_guard_enabled=False, nameservers=[],
     )
     zone = DnsZone(zone_id="z1", name="example.com", zone_type="NATIVE", records=[])
     return IonosGuardData(domains={"d1": domain}, zones={"z1": zone})

@@ -20,6 +20,8 @@ class DomainInfo:
     dnssec_enabled: bool
     domain_type: str
     statuses: dict
+    domain_guard_enabled: bool
+    nameservers: list[str]
 
 
 @dataclass(frozen=True)

@@ -20,6 +20,8 @@ def _domain() -> DomainInfo:
         dnssec_enabled=False,
         domain_type="DOMAIN",
         statuses={"clientTransferProhibited": {"value": True}},
+        domain_guard_enabled=False,
+        nameservers=["ns1044.ui-dns.de", "ns1031.ui-dns.org"],
     )
 
 
@@ -50,6 +52,8 @@ def test_domain_expiration_sensor_exposes_attributes() -> None:
     assert attrs["tld"] == "com"
     assert attrs["statuses"] == {"clientTransferProhibited": {"value": True}}
     assert attrs["domain_id"] == "d1"
+    assert attrs["domain_guard_enabled"] is False
+    assert attrs["nameservers"] == ["ns1044.ui-dns.de", "ns1031.ui-dns.org"]
 
 
 def test_dns_zone_record_count_sensor_counts_records() -> None:

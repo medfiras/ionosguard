@@ -58,6 +58,7 @@ class DeveloperPortalClient:
         """Return full detail for a single domain."""
         result = await self._request("GET", f"/domains/v1/domainitems/{domain_id}")
         statuses = await self._request("GET", f"/domains/v1/domainitems/{domain_id}/statuses")
+        nameservers = await self._request("GET", f"/domains/v1/domainitems/{domain_id}/nameservers")
         return DomainInfo(
             domain_id=result["id"],
             name=result["name"],
@@ -69,6 +70,8 @@ class DeveloperPortalClient:
             dnssec_enabled=result["dnsSecEnabled"],
             domain_type=result["domainType"],
             statuses=statuses.get("domainStatuses", {}),
+            domain_guard_enabled=result["domainGuardEnabled"],
+            nameservers=[ns["name"] for ns in nameservers.get("nameservers", [])],
         )
 
     # -- DNS ----------------------------------------------------------

@@ -17,6 +17,8 @@ def test_domain_info_is_frozen() -> None:
         dnssec_enabled=False,
         domain_type="DOMAIN",
         statuses={},
+        domain_guard_enabled=False,
+        nameservers=[],
     )
     assert domain.name == "example.com"
 
